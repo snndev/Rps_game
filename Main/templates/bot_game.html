@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Bot bilan o‘ynash{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    {% include 'messages.html' %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- O'yin maydoni -->
+        <div class="lg:col-span-2 bg-white/10 backdrop-blur-md rounded-2xl shadow-xl p-8">
+            <h1 class="text-3xl font-bold text-center mb-8">Bot bilan O'ynash</h1>
+
+            <!-- Tanlov tugmalari -->
+            <div class="flex justify-center space-x-6 mb-10">
+                <button onclick="play('rock')"
+                    class="choice-btn bg-gradient-to-br from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 w-20 h-20 rounded-full text-4xl transition-all transform hover:scale-105 shadow-lg">
+                    ✊🏻
+                </button>
+                <button onclick="play('scissors')"
+                    class="choice-btn bg-gradient-to-br from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 w-20 h-20 rounded-full text-4xl transition-all transform hover:scale-105 shadow-lg">
+                    ✌🏻
+                </button>
+                <button onclick="play('paper')"
+                    class="choice-btn bg-gradient-to-br from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 w-20 h-20 rounded-full text-4xl transition-all transform hover:scale-105 shadow-lg">
+                    🖐🏻
+                </button>
+            </div>
+
+            <!-- Natijalar -->
+            <div class="text-center mb-8">
+                <div id="choices" class="text-2xl font-semibold mb-2">Tanlov qiling 👆🏻</div>
+                <div id="result" class="text-3xl font-bold mb-6"></div>
+                <div id="score" class="text-xl">👤 Siz: 0 | 🤖 Bot: 0</div>
+            </div>
+
+            <!-- Progress barlar -->
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>👤 Sizning g'alabangiz</span>
+                        <span id="user-win-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-3">
+                        <div id="user-progress" class="bg-green-500 h-3 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>🤖 Bot g'alabasi</span>
+                        <span id="bot-win-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-3">
+                        <div id="bot-progress" class="bg-red-500 h-3 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistika paneli -->
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl shadow-xl p-6">
+            <h2 class="text-2xl font-bold mb-6 text-center">Statistika</h2>
+
+            <div class="space-y-6">
+                <!-- Umumiy statistika -->
+                <div class="bg-white/5 rounded-xl p-4">
+                    <h3 class="font-semibold text-lg mb-3">Umumiy ko'rsatkichlar</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white/10 rounded-lg p-3 text-center">
+                            <div class="text-3xl font-bold" id="total-games">0</div>
+                            <div class="text-sm">Jami o'yinlar</div>
+                        </div>
+                        <div class="bg-white/10 rounded-lg p-3 text-center">
+                            <div class="text-3xl font-bold" id="win-rate">0%</div>
+                            <div class="text-sm">G'alaba foizi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tanlovlar statistikasi -->
+                <div class="bg-white/5 rounded-xl p-4">
+                    <h3 class="font-semibold text-lg mb-3">Tanlovlar bo'yicha</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>✊🏻 Tosh</span>
+                                <span id="rock-percent">0% (0)</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div id="rock-progress" class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>✌🏻 Qaychi</span>
+                                <span id="scissors-percent">0% (0)</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div id="scissors-progress" class="bg-purple-500 h-2 rounded-full" style="width: 0%">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>🖐🏻 Qog'oz</span>
+                                <span id="paper-percent">0% (0)</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div id="paper-progress" class="bg-yellow-500 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Oxirgi natijalar -->
+                <div class="bg-white/5 rounded-xl p-4">
+                    <h3 class="font-semibold text-lg mb-3">Oxirgi 5 o'yin</h3>
+                    <div id="last-games" class="space-y-2">
+                        <div class="text-center py-4 text-gray-400">Hali o'yinlar o'tkazilmadi</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // O'yin statistikasi
+    let stats = {
+        totalGames: 0,
+        userWins: 0,
+        botWins: 0,
+        draws: 0,
+        choices: {
+            rock: 0,
+            scissors: 0,
+            paper: 0
+        },
+        lastGames: []
+    };
+
+    // O'yin funksiyasi
+    function play(userChoice) {
+        const choices = ["rock", "paper", "scissors"];
+        const computerChoice = choices[Math.floor(Math.random() * 3)];
+        let result = "";
+
+        // Tanlov statistikasini yangilash
+        stats.choices[userChoice]++;
+        stats.totalGames++;
+
+        // Natijani aniqlash
+        if (userChoice === computerChoice) {
+            result = "Durrang 😐";
+            stats.draws++;
+        } else if (
+            (userChoice === "rock" && computerChoice === "scissors") ||
+            (userChoice === "scissors" && computerChoice === "paper") ||
+            (userChoice === "paper" && computerChoice === "rock")
+        ) {
+            result = "Siz yutdingiz! 🎉";
+            stats.userWins++;
+        } else {
+            result = "Bot yutdi! 😢";
+            stats.botWins++;
+        }
+
+        // Oxirgi o'yinlarni saqlash (max 5 ta)
+        stats.lastGames.unshift({
+            userChoice,
+            computerChoice,
+            result
+        });
+        if (stats.lastGames.length > 5) {
+            stats.lastGames.pop();
+        }
+
+        // UI ni yangilash
+        updateUI(userChoice, computerChoice, result);
+    }
+
+    // UI yangilash funksiyasi
+    function updateUI(userChoice, computerChoice, result) {
+        // Tanlovlar va natija
+        document.getElementById("choices").innerHTML = `
+            Siz: <span class="text-yellow-300">${getEmoji(userChoice)}</span> | 
+            Bot: <span class="text-red-300">${getEmoji(computerChoice)}</span>
+        `;
+        document.getElementById("result").textContent = result;
+        document.getElementById("score").textContent = `Siz: ${stats.userWins} | Bot: ${stats.botWins}`;
+
+        // Progress barlar
+        const totalWins = stats.userWins + stats.botWins;
+        const userPercent = totalWins > 0 ? Math.round((stats.userWins / totalWins) * 100) : 0;
+        const botPercent = totalWins > 0 ? Math.round((stats.botWins / totalWins) * 100) : 0;
+
+        document.getElementById("user-progress").style.width = `${userPercent}%`;
+        document.getElementById("bot-progress").style.width = `${botPercent}%`;
+        document.getElementById("user-win-percent").textContent = `${userPercent}%`;
+        document.getElementById("bot-win-percent").textContent = `${botPercent}%`;
+
+        // Umumiy statistika
+        document.getElementById("total-games").textContent = stats.totalGames;
+        const winRate = stats.totalGames > 0 ? Math.round((stats.userWins / stats.totalGames) * 100) : 0;
+        document.getElementById("win-rate").textContent = `${winRate}%`;
+
+        // Tanlovlar statistikasi
+        updateChoiceStats();
+
+        // Oxirgi o'yinlar
+        updateLastGames();
+    }
+
+    // Tanlov statistikasini yangilash
+    function updateChoiceStats() {
+        const totalChoices = stats.choices.rock + stats.choices.scissors + stats.choices.paper;
+
+        if (totalChoices > 0) {
+            const rockPercent = Math.round((stats.choices.rock / totalChoices) * 100);
+            const scissorsPercent = Math.round((stats.choices.scissors / totalChoices) * 100);
+            const paperPercent = Math.round((stats.choices.paper / totalChoices) * 100);
+
+            document.getElementById("rock-percent").textContent = `${rockPercent}% (${stats.choices.rock})`;
+            document.getElementById("scissors-percent").textContent = `${scissorsPercent}% (${stats.choices.scissors})`;
+            document.getElementById("paper-percent").textContent = `${paperPercent}% (${stats.choices.paper})`;
+
+            document.getElementById("rock-progress").style.width = `${rockPercent}%`;
+            document.getElementById("scissors-progress").style.width = `${scissorsPercent}%`;
+            document.getElementById("paper-progress").style.width = `${paperPercent}%`;
+        }
+    }
+
+    // Oxirgi o'yinlarni yangilash
+    function updateLastGames() {
+        const lastGamesContainer = document.getElementById("last-games");
+        lastGamesContainer.innerHTML = '';
+
+        if (stats.lastGames.length === 0) {
+            lastGamesContainer.innerHTML = '<div class="text-center py-4 text-gray-400">Hali o\'yinlar o\'tkazilmadi</div>';
+            return;
+        }
+
+        stats.lastGames.forEach(game => {
+            const gameEl = document.createElement("div");
+            gameEl.className = "bg-white/5 rounded-lg p-3 text-sm";
+            gameEl.innerHTML = `
+                <div class="flex justify-between mb-1">
+                    <span>Siz: <span class="font-medium">${getEmoji(game.userChoice)}</span></span>
+                    <span>Bot: <span class="font-medium">${getEmoji(game.computerChoice)}</span></span>
+                </div>
+                <div class="text-center font-semibold ${getResultColor(game.result)}">${game.result}</div>
+            `;
+            lastGamesContainer.appendChild(gameEl);
+        });
+    }
+
+    // Emoji olish
+    function getEmoji(choice) {
+        switch (choice) {
+            case 'rock': return '✊🏻';
+            case 'scissors': return '✌🏻';
+            case 'paper': return '🖐🏻';
+            default: return '';
+        }
+    }
+
+    // Natija rangini olish
+    function getResultColor(result) {
+        if (result.includes("yutdingiz")) return "text-green-400";
+        if (result.includes("yutdi")) return "text-red-400";
+        return "text-yellow-400";
+    }
+</script>
+{% endblock %}

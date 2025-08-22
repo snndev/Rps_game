@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akkauntni tasdiqlash</title>
+    <link rel="icon" href="{% static 'img/icon.png' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        asosiy: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                        },
+                        qora: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-asosiy-50 to-white font-sans">
+
+    {% include 'messages.html' %}
+
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100">
+            <!-- Logo va sarlavha -->
+            <div class="text-center mb-8">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-asosiy-600" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <h1 class="text-3xl font-bold mt-4 text-qora-900">Akkauntni tasdiqlash</h1>
+                <p class="text-gray-500 mt-2">Emailingizga yuborilgan 7 xonali kodni kiriting</p>
+            </div>
+
+            <!-- Toast notifications -->
+            <div id="toast-container" class="fixed top-5 right-5 space-y-2 z-50"></div>
+
+            <!-- Verification form -->
+            <form method="post" action="{% url 'verify' user.id %}" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label for="code" class="block text-sm font-medium text-gray-700 mb-1">Tasdiqlash kodi</label>
+                    <input type="text" id="code" name="code" placeholder="1234567" required
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-asosiy-500 focus:border-transparent transition duration-200 placeholder-gray-400">
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-asosiy-500 to-asosiy-600 text-white py-3 px-4 rounded-lg font-medium hover:shadow-md transition duration-200 transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-asosiy-500 focus:ring-offset-2">
+                    Tasdiqlash
+                </button>
+            </form>
+
+            <!-- Resend code form -->
+            <div class="mt-6">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">Kodni qayta yuborish</span>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'resend_code' user.id %}" id="resendForm" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" id="resendBtn"
+                        class="w-full bg-gray-400 text-white py-3 px-4 rounded-lg font-medium cursor-not-allowed focus:outline-none"
+                        disabled>
+                        <span id="timer">05:00</span> dan keyin qayta yuborish mumkin
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toast notifications
+        const messages = [
+            {% for message in messages %}
+        { text: "{{ message|escapejs }}", level: "{{ message.level_tag|escapejs }}" } {% if not forloop.last %}, {% endif %}
+        {% endfor %}
+        ];
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-lg shadow-lg text-white ${type === "error" ? "bg-red-500" : "bg-green-500"} animate-slide-down flex items-center`;
+
+            // Add icon based on type
+            const icon = document.createElement('svg');
+            icon.className = 'w-5 h-5 mr-2';
+            icon.fill = 'none';
+            icon.viewBox = '0 0 24 24';
+            icon.stroke = 'currentColor';
+            const path = document.createElement('path');
+            path.setAttribute('stroke-linecap', 'round');
+            path.setAttribute('stroke-linejoin', 'round');
+            path.setAttribute('stroke-width', '2');
+            path.setAttribute('d', type === "error" ?
+                'M6 18L18 6M6 6l12 12' :
+                'M5 13l4 4L19 7');
+            icon.appendChild(path);
+            toast.appendChild(icon);
+
+            // Add text
+            const text = document.createElement('span');
+            text.textContent = message;
+            toast.appendChild(text);
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        messages.forEach(msg => showToast(msg.text, msg.level));
+
+        // Animate slide-down
+        const style = document.createElement('style');
+        style.textContent = `
+        @keyframes slide-down { from { opacity:0; transform: translateY(-20px);} to { opacity:1; transform: translateY(0);} }
+        .animate-slide-down { animation: slide-down 0.3s ease forwards; }
+        `;
+        document.head.appendChild(style);
+
+        // 5 daqiqali timer
+        let countdown = 5 * 60; // 5 minut
+        const timerEl = document.getElementById('timer');
+        const resendBtn = document.getElementById('resendBtn');
+
+        function updateTimer() {
+            const minutes = String(Math.floor(countdown / 60)).padStart(2, '0');
+            const seconds = String(countdown % 60).padStart(2, '0');
+            timerEl.textContent = `${minutes}:${seconds}`;
+
+            if (countdown <= 0) {
+                clearInterval(timerInterval);
+                resendBtn.disabled = false;
+                resendBtn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+                resendBtn.classList.add('bg-gradient-to-r', 'from-asosiy-500', 'to-asosiy-600', 'hover:shadow-md', 'hover:-translate-y-0.5');
+                resendBtn.innerHTML = 'Kodni qayta yuborish';
+            } else {
+                countdown--;
+            }
+        }
+
+        const timerInterval = setInterval(updateTimer, 1000);
+    </script>
+</body>
+
+</html>

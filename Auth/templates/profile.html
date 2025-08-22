@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="{% static 'img/icon.png' %}">
+  <title>Profil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            asosiy: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#3b82f6',
+              600: '#2563eb',
+            },
+            qizil: {
+              500: '#ef4444',
+              600: '#dc2626',
+            },
+            yashil: {
+              500: '#10b981',
+              600: '#059669',
+            },
+            sariq: {
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            qora: {
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          },
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-gray-50 font-sans">
+  {% include 'messages.html' %}
+
+  <div class="flex min-h-screen">
+    <!-- Yon panel (sidebar) -->
+    <div class="w-64 bg-white shadow-md fixed h-full">
+      <div class="p-6 border-b border-gray-200">
+        <div class="flex items-center space-x-3">
+          <div class="w-12 h-12 rounded-full bg-asosiy-100 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-asosiy-600" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-medium">{{ user.username }}</h3>
+            {% if user.is_staff %}
+            <p class="text-xs text-gray-500">Admin</p>
+            {% else %}
+            <p class="text-xs text-gray-500">Player</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <nav class="p-4">
+        <ul class="space-y-2">
+          <li>
+            <a href="{% url 'profile' %}" class="flex items-center p-3 rounded-lg bg-asosiy-50 text-asosiy-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+              Asosiy
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center p-3 rounded-lg hover:bg-gray-100 text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+              </svg>
+              Til
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'home' %}" class="flex items-center p-3 rounded-lg hover:bg-gray-100 text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+              Bosh sahifa
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'logout' %}" class="flex items-center p-3 rounded-lg hover:bg-gray-100 text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              Chiqish
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Asosiy kontent -->
+    <div class="flex-1 ml-64 p-8">
+      <div class="max-w-4xl mx-auto">
+        <h1 class="text-2xl font-bold text-qora-900 mb-8">Profil ma'lumotlari</h1>
+
+        <!-- Asosiy statistikalar -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <!-- Reyting -->
+          <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-medium text-gray-700">Reyting</h3>
+                <p class="text-3xl font-bold text-qora-900 mt-2">#1</p>
+              </div>
+              <div class="w-12 h-12 rounded-full bg-asosiy-100 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-asosiy-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level -->
+          <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-medium text-gray-700">Level</h3>
+                <p class="text-3xl font-bold text-qora-900 mt-2">5</p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                  <div class="bg-yashil-500 h-2.5 rounded-full" style="width: 65%"></div>
+                </div>
+                <p class="text-sm text-gray-500 mt-1">65% keyingi levelga</p>
+              </div>
+              <div class="w-12 h-12 rounded-full bg-yashil-100 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yashil-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- G'alabalar -->
+          <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-medium text-gray-700">G'alabalar</h3>
+                <p class="text-3xl font-bold text-qora-900 mt-2">18/24</p>
+                <p class="text-sm text-gray-500 mt-1">75% g'alaba foizi</p>
+              </div>
+              <div class="w-12 h-12 rounded-full bg-qizil-100 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-qizil-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profil ma'lumotlari -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+          <h2 class="text-xl font-semibold text-qora-900 mb-6">Shaxsiy ma'lumotlar</h2>
+
+          <div class="flex flex-col md:flex-row gap-8">
+            <div class="md:w-1/3">
+              <div class="w-32 h-32 rounded-full bg-gray-200 mx-auto mb-4 overflow-hidden">
+                <img id="profile-pic" src="{{ profile.profile_image.url }}" alt="Foydalanuvchi rasmi"
+                  class="w-full h-full object-cover">
+              </div>
+              <button id="change-pic-btn"
+                class="w-full py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">
+                Rasmni o'zgartirish
+              </button>
+            </div>
+
+            <!-- Modal -->
+            <form method="POST" enctype="multipart/form-data" id="modal-form"
+              class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+              {% csrf_token %}
+              <div
+                class="bg-white rounded-xl p-6 w-80 relative transform scale-95 transition-transform duration-300 flex flex-col items-center">
+                <h2 class="text-lg font-semibold mb-4">Rasmni o'zgartirish</h2>
+                <img id="preview-img" src="{{ profile.profile_image.url }}" alt="Preview"
+                  class="w-32 h-32 rounded-full mb-4 object-cover border border-gray-300">
+                <input type="file" name="profile_image" id="file-input" accept="image/*" class="hidden">
+                <button type="button" id="select-file-btn"
+                  class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition mb-2">
+                  Rasm tanlash
+                </button>
+                <div class="flex space-x-3 mt-2">
+                  <button type="submit"
+                    class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition">
+                    Saqlash
+                  </button>
+                  <button type="button" id="cancel-btn"
+                    class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition">
+                    Bekor qilish
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Ma'lumotlar formasi -->
+            <div class="md:w-2/3">
+              <form method="POST" enctype="multipart/form-data">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {% csrf_token %}
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Foydalanuvchi nomi</label>
+                    <div id="username-view" class="p-3 bg-gray-50 rounded-lg border border-gray-200">{{ user.username }}
+                    </div>
+                    <div id="username-edit" class="hidden">
+                      <input type="text" name="username" value="{{ user.username }}"
+                        class="p-3 border bg-gray-50 border-gray-200 rounded-lg w-full outline-none focus:ring-2 focus:ring-asosiy-500">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Elektron pochta</label>
+                    <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">{{ user.email }}</div>
+                  </div>
+
+                  <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">A'zo bo'lgan sana</label>
+                    <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">{{ user.date_joined|date:"d.m.Y" }}
+                    </div>
+                  </div>
+                  <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Oxirgi faollik</label>
+                    <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                      <span style="color: {{ status_color }}; font-weight: bold;">{{ status_text }}</span>
+                    </div>
+                  </div>
+
+                  <button type="button" id="edit-btn"
+                    class="mt-6 px-4 py-2 bg-asosiy-500 hover:bg-asosiy-600 text-white rounded-lg font-medium transition">
+                    Ma'lumotlarni yangilash
+                  </button>
+                  <button type="submit" id="submit-btn"
+                    class="hidden mt-6 px-4 py-2 bg-asosiy-500 hover:bg-asosiy-600 text-white rounded-lg font-medium transition">
+                    Saqlash
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('modal-form');
+        const changeBtn = document.getElementById('change-pic-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const selectBtn = document.getElementById('select-file-btn');
+        const fileInput = document.getElementById('file-input');
+        const previewImg = document.getElementById('preview-img');
+        const editBtn = document.getElementById('edit-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const usernameView = document.getElementById('username-view');
+        const usernameEdit = document.getElementById('username-edit');
+
+        // Modalni ochish
+        changeBtn.addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+
+        // Fayl tanlash va preview
+        selectBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (file) previewImg.src = URL.createObjectURL(file);
+        });
+
+        // Modalni bekor qilish
+        cancelBtn.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          fileInput.value = "";
+          previewImg.src = "{{ profile.profile_image.url }}";
+        });
+
+        // Modal oynani bosib tashlash bilan ham yopish
+        modal.addEventListener('click', e => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            fileInput.value = "";
+            previewImg.src = "{{ profile.profile_image.url }}";
+          }
+        });
+        // Username tahrirlash toggle
+        if (editBtn && submitBtn && usernameView && usernameEdit) {
+          editBtn.addEventListener('click', () => {
+            usernameView.classList.add('hidden');
+            usernameEdit.classList.remove('hidden');
+            editBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+          });
+        }
+      });
+    </script>
+
+</body>
+
+</html>

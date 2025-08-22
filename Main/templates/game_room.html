@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    {% include 'messages.html' %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Chat qismi -->
+        <div class="lg:col-span-2 bg-white/10 backdrop-blur-md rounded-2xl shadow-xl p-6">
+            <h1 class="text-3xl font-bold text-center mb-6">Do'stingiz bilan O'ynash</h1>
+
+            <!-- Chat oynasi -->
+            <div id="chat-messages" class="h-64 mb-6 p-4 bg-black/20 rounded-lg overflow-y-auto space-y-3"></div>
+
+            <!-- Xabar yuborish formasi -->
+            <div class="flex mb-8">
+                <input id="chat-message-input" type="text" placeholder="Xabar yozing..."
+                    class="flex-1 px-4 py-2 bg-white/10 border border-white/20 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button id="chat-message-submit"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-r-lg">
+                    Yuborish
+                </button>
+            </div>
+
+            <!-- Tanlov tugmalari -->
+            <div class="flex justify-center space-x-6">
+                <button onclick="makeChoice('rock')"
+                    class="choice-btn bg-gradient-to-br from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 w-16 h-16 rounded-full text-3xl transition-all transform hover:scale-105 shadow-lg">
+                    ✊🏻
+                </button>
+                <button onclick="makeChoice('scissors')"
+                    class="choice-btn bg-gradient-to-br from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 w-16 h-16 rounded-full text-3xl transition-all transform hover:scale-105 shadow-lg">
+                    ✌🏻
+                </button>
+                <button onclick="makeChoice('paper')"
+                    class="choice-btn bg-gradient-to-br from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 w-16 h-16 rounded-full text-3xl transition-all transform hover:scale-105 shadow-lg">
+                    🖐🏻
+                </button>
+            </div>
+
+            <!-- Tanlov holati -->
+            <div id="choice-status" class="text-center mt-4 text-lg font-medium">
+                Tanlov qilinmagan
+            </div>
+        </div>
+
+        <!-- Statistika paneli (o‘zgartirmadim) -->
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl shadow-xl p-6">
+            ...
+        </div>
+    </div>
+</div>
+
+<script>
+    const roomCode = "{{ room.room_code }}";
+    const username = "{{ username }}";
+    const chatSocket = new WebSocket(
+        "ws://" + window.location.host + "/ws/game/" + roomCode + "/"
+    );
+
+    // Xabar qabul qilish
+    chatSocket.onmessage = function (e) {
+        const data = JSON.parse(e.data);
+        if (data.type === "chat") {
+            addMessage(data.message, data.username);
+        } else if (data.type === "choice") {
+            document.getElementById("choice-status").textContent =
+                data.username + " tanladi: " + data.choice;
+        }
+    };
+
+    // Chatga qo'shish helper
+    function addMessage(message, sender) {
+        const chatMessages = document.getElementById("chat-messages");
+        const div = document.createElement("div");
+
+        if (sender === username) {
+            div.className = "flex justify-end";
+            div.innerHTML = `<div class="bg-blue-500 text-white rounded-lg p-2 max-w-xs">${message}</div>`;
+        } else {
+            div.className = "flex justify-start";
+            div.innerHTML = `<div class="bg-white/20 rounded-lg p-2 max-w-xs">${sender}: ${message}</div>`;
+        }
+
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Chat yuborish
+    document.getElementById("chat-message-submit").onclick = function () {
+        const input = document.getElementById("chat-message-input");
+        const message = input.value;
+        if (message.trim() !== "") {
+            chatSocket.send(JSON.stringify({
+                type: "chat",
+                message: message,
+                username: username
+            }));
+            input.value = "";
+        }
+    };
+
+    // Tanlov yuborish
+    function makeChoice(choice) {
+        const emoji = { rock: "✊🏻", scissors: "✌🏻", paper: "🖐🏻" };
+        document.getElementById("choice-status").textContent = `Siz tanladingiz: ${emoji[choice]}`;
+
+        chatSocket.send(JSON.stringify({
+            type: "choice",
+            choice: emoji[choice],
+            username: username
+        }));
+    }
+</script>
+{% endblock %}
